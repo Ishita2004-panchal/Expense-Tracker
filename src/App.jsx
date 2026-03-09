@@ -1,5 +1,6 @@
 import React from 'react'
 import Expense from './Components/Expense'
+import Practice from './Components/Practice'
 
 function App() {
   return (

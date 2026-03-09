@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react'
+import { PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
+
 
 function Expense() {
     const [name, setName] = useState("");
@@ -60,8 +62,6 @@ function Expense() {
             alert("Please enter balance");
             return;
         }
-
-
         setBalance(Number(balanceinput));
         setBalanceInput("");
     };
@@ -81,24 +81,61 @@ function Expense() {
     useEffect(() => {
         localStorage.setItem("balance", JSON.stringify(balance));
     }, [balance]);
+
+    const chartData = [
+        { name: "Expense", value: totalExpense },
+        { name: "Remaining Balance", value: remainBalance > 0 ? remainBalance : 0 }
+    ];
+    const colors = ["#ef4444", "#22c55e"];
+
     return (
-        <div>
+        <div className='px-5'>
             <h1 className='text-center text-4xl font-bold p-4 text-green-600 '>Expense Tracker</h1>
-            <div>
-                <div className='flex justify-center '>
-                    <form className='p-2' onSubmit={handleAdd}>
-                        <h1 className='text-2xl font-bold  text-center py-4'>Add New</h1>
-                        <div className='flex itens-center justify-center gap-6 flex-col md:flex-row'>
-                            <div className='py-4'>
-                                <label className='text-xl px-4'>Expense:</label>
+            <div className='py-10'>
+                <div className='flex justify-around '>
+
+                    <div className='pb-4'>
+                        <h1 className='text-2xl font-bold text '>Balance</h1>
+                        <div>
+                            <input placeholder='enter balance' type="text" value={balanceinput} onChange={(e) => setBalanceInput(e.target.value)} className='border py-2 px-3 w-70 rounded mt-10' />
+                            <button className='m-4 py-2 bg-green-600 px-15 rounded cursor-pointer text-lg' onClick={addBalance}>Add Balance</button>
+                        </div>
+
+
+                        <div>
+                            <PieChart width={350} height={300}>
+                                <Pie
+                                    data={chartData}
+                                    cx="50%"
+                                    cy="50%"
+                                    outerRadius={100}
+                                    dataKey="value"
+                                    label>
+                                    {chartData.map((entry, index) => (
+                                        <Cell key={index} fill={colors[index]} />
+                                    ))}
+
+                                </Pie>
+                                <Tooltip />
+                                <Legend />
+                            </PieChart>
+                        </div>
+
+
+                    </div>
+                    <form className='bg-gray-700 w-[700px] px-5 py-3  rounded ' onSubmit={handleAdd}>
+                        <h1 className='text-2xl font-bold py-4 text-center'>Add New</h1>
+                        <div className=''>
+                            <div className='py-4 flex'>
+                                <label className='text-xl px-3'>Expense:</label>
                                 <input name='expense' type="text" placeholder='add name ' className='border py-2 px-3 w-full  rounded' value={name} onChange={(e) => setName(e.target.value)} />
                             </div>
-                            <div className='py-4'>
-                                <label className='text-xl px-4'>Amount:</label>
+                            <div className='py-4 flex'>
+                                <label className='text-xl px-3'>Amount:</label>
                                 <input name='amount' type='text' placeholder='add amount' className='border py-2 px-3 w-full rounded' value={amount} onChange={(e) => setAmount(e.target.value)} />
                             </div>
-                            <div className='py-4'>
-                                <label className='text-xl px-4'>Date:</label>
+                            <div className='py-4 flex'>
+                                <label className='text-xl px-3'>Date:</label>
                                 <input name='expense' type="date" placeholder='Add name here' className='border py-2 px-2 w-full rounded' value={date} onChange={(e) => setDate(e.target.value)} />
                             </div>
                         </div>
@@ -109,7 +146,7 @@ function Expense() {
                     </form>
                 </div>
 
-                <div className='mt-10 flex flex-col lg:flex-row gap-10 px-4 lg:px-10 '>
+                <div className='mt-10  px-4 lg:px-10 '>
                     <div className=" ">
                         <h1 className='text-2xl font-bold '>Expense List</h1>
 
@@ -117,7 +154,7 @@ function Expense() {
                             <p className='mt-10 text-gray-400'>No expenses added yet.</p>
                         ) : (
                             <div className='overflow-x-auto mt-5'>
-                                <table className='min-w-[600px]'>
+                                <table className='w-full'>
                                     <thead className='text-green-600'>
                                         <tr className=''>
                                             <th className='border py-2 px-5 '>Srno.</th>
@@ -153,21 +190,7 @@ function Expense() {
                             </div>
                         )}
                     </div>
-                    <div className='pb-4'>
-                        <h1 className='text-2xl font-bold text '>Balance</h1>
-                        <div>
-                            <input placeholder='enter balance' type="text" value={balanceinput} onChange={(e) => setBalanceInput(e.target.value)} className='border py-2 px-3 w-70 rounded mt-10' />
-                            <button className='m-4 py-2 bg-green-600 px-15 rounded cursor-pointer text-lg' onClick={addBalance}>Add Balance</button>
-                        </div>
 
-                        <div className='mt-5'>
-                            <h1 className='text-4xl text-center'> Total Balance:<span className='px-2 text-green-400'>{balance || 0}</span></h1>
-                            <div className='flex flex-col sm:flex-row items-center justify-center gap-6 mt-6'>
-                                <h2 className='text-2xl '>Expense: <span className='px-2 text-red-300'>{totalExpense}</span></h2>
-                                <h2 className='text-2xl '>Remaining Balance: <span className={`${remainBalance < 0 ? "text-red-300" : "text-green-400"}`}>{balance ? remainBalance : 0}</span></h2>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
